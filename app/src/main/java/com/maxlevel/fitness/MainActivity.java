@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
+import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.Toast;
 import java.io.OutputStream;
@@ -11,11 +14,14 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private ToneGenerator tone;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingBackup;
     private static final int OPEN = 101, SAVE = 102;
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        try { tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 60); } catch(Exception ignored) {}
         getWindow().setStatusBarColor(0xff151b18);
         getWindow().setNavigationBarColor(0xff151b18);
         web = new WebView(this);
@@ -45,6 +51,7 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
     private class BackupBridge {
+        @JavascriptInterface public void signal() { runOnUiThread(() -> { if(tone != null) try { tone.startTone(ToneGenerator.TONE_PROP_BEEP, 180); } catch(Exception ignored) {} }); }
         @JavascriptInterface public void save(String data, String name) {
             runOnUiThread(() -> {
                 pendingBackup = data;
@@ -72,6 +79,7 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
         if(web != null) { web.removeJavascriptInterface("AndroidBackup"); web.destroy(); }
+        if(tone != null) { tone.release(); tone = null; }
         super.onDestroy();
     }
 }
