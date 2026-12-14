@@ -5,7 +5,7 @@ const app=js.replace(/render\(\);if\('serviceWorker'in navigator[\s\S]*$/,'');
 assert.notEqual(app,js,'remove only startup DOM rendering');
 vm.runInContext(app,ctx);
 vm.runInContext(`
-const u={id:'test',days:[0,1,2,3,4,5,6],scheduleMode:'full',weekIntensity:[...DEFAULT_WEEK],logs:[],exercises:templates.map((x,i)=>({...x,id:'e'+i,baseline:[25,30,40,30,90][i],records:[],days:null,custom:null}))};
+const u={id:'test',name:'Test profile',goal:'Maximum performance',days:[0,1,2,3,4,5,6],scheduleMode:'full',weekIntensity:[...DEFAULT_WEEK],logs:[],exercises:templates.map((x,i)=>({...x,id:'e'+i,baseline:[25,30,40,30,90][i],records:[],days:null,custom:null}))};
 state={users:[u],active:'test',challenges:[]};
 function check(ok,msg){if(!ok)throw Error(msg)}
 check(u.exercises.every(e=>scheduled(e,u,1)),'all five full-body on Monday');
