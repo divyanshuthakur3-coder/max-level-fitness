@@ -21,5 +21,15 @@ u.exercises[1].custom=null;u.logs=[{date:'2020-01-01',exercise:'e1',value:5,effo
 u.scheduleMode='adaptive';u.weekIntensity=Array(7).fill('hard');let prev=new Date();prev.setDate(prev.getDate()-1);let yesterday=prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0')+'-'+String(prev.getDate()).padStart(2,'0');u.logs.push({date:yesterday,exercise:'e1',value:4,effort:'Stopped early'});check(levelOf(u)==='moderate','adaptive lowers hard day after fatigue');
 check(validState(state),'backup schema remains compatible');
 check(scheduleSummary(u).includes('Weekly schedule'),'weekly schedule renders');
+u.scheduleMode='full';u.weekIntensity=[...DEFAULT_WEEK];u.logs=[];
+let sq=drillPlan(u.exercises[0],u,1);check(sq.some(x=>x.rounds===2)&&sq.some(x=>x.rounds===4),'shuttle drill types');
+let pq=drillPlan(u.exercises[1],u,1);check(pq.some(x=>x.kind==='pace'&&x.seconds===30)&&pq.some(x=>x.kind==='reps'),'rep and pace practice');
+let rq=drillPlan(u.exercises[4],u,1);check(rq.some(x=>x.label==='Rhythm interval')&&rq.some(x=>x.label==='Endurance interval'),'rope drill types');
+check(drillPlan(u.exercises[1],u,2).length< pq.length,'light workout smaller');
+u.exercises[4].baseline=null;check(drillPlan(u.exercises[4],u,1).length>0,'rope unknown baseline practice');
+check(guidedPreview(u).includes('GUIDED TRAINING'),'guided preview');
+check(!guidedValid({},u),'invalid session rejected');
+check(guidedValid({id:'x',queue:pq,index:0,phase:'ready',started:1,deadline:0},u),'valid session accepted');
+check(!u.exercises[1].records.length,'training generation never writes PR');
 `,ctx);
 console.log('Schedule tests passed');
